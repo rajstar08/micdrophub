@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DHH</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body,html{height:100%;font-family:Poppins,system-ui,sans-serif;color:#fff;overflow:hidden}
+
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background:url("images/dhh.jpg") center/cover no-repeat;
+      filter:blur(10px) brightness(0.7);
+      z-index:-1;
+      transform:scale(1.03);
+    }
+
+    .corner{
+      position:fixed; top:14px; right:14px; display:flex; gap:8px;
+      background:rgba(0,0,0,.35); backdrop-filter:blur(10px);
+      padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+    }
+    .corner a{color:#fff;text-decoration:none;font-weight:700;font-size:12px;
+      padding:6px 10px;border-radius:10px;background:linear-gradient(135deg,#ff00cc,#3333ff)}
+    .corner a:hover{transform:translateY(-1px)}
+
+    .wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{
+      width:min(520px,92vw);
+      background:rgba(0,0,0,.55);
+      backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:22px;
+      box-shadow:0 20px 60px rgba(0,0,0,.45);
+      padding:26px 22px;
+      text-align:center;
+    }
+    h1{font-size:28px;letter-spacing:.5px;margin-bottom:14px;text-shadow:0 0 16px rgba(111,66,193,.6)}
+    .cover{
+      width:260px;height:260px;border-radius:18px;object-fit:cover;
+      box-shadow:0 12px 28px rgba(0,0,0,.45), 0 0 22px rgba(111,66,193,.55);
+      margin:10px auto 18px; display:block;
+    }
+    .time{font-variant-numeric:tabular-nums;font-size:12px;opacity:.8;margin-top:6px}
+
+    .controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:16px}
+    .btn{
+      width:58px;height:58px;border:none;border-radius:50%;
+      background:linear-gradient(135deg,#6e8efb,#a777e3);
+      box-shadow:0 0 18px rgba(110,142,251,.6), inset 0 0 0 1px rgba(255,255,255,.15);
+      color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .btn:active{transform:scale(.96)}
+    .btn:hover{box-shadow:0 0 26px rgba(110,142,251,.9)}
+    .btn.small{width:48px;height:48px;background:linear-gradient(135deg,#ff6ec7,#6e8efb)}
+
+    .bar{appearance:none;width:100%;margin-top:10px}
+    .bar::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:rgba(255,255,255,.25)}
+    .bar::-webkit-slider-thumb{appearance:none;margin-top:-6px;width:18px;height:18px;border-radius:50%;
+      background:#fff; box-shadow:0 0 10px rgba(255,255,255,.7)}
+
+    .hint{font-size:12px;opacity:.7;margin-top:10px}
+  </style>
+</head>
+<body>
+
+  <nav class="corner">
+    <a href="index.html">Home🏠</a>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h1 id="pod-title">🎧 Learn Podcast</h1>
+      <img class="cover" src="images/dhh.jpg" alt="DHH Cover"/>
+
+      <!-- Audio element -->
+      <audio id="player"></audio>
+
+      <!-- Progress -->
+      <input id="seek" class="bar" type="range" min="0" max="100" value="0">
+      <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn small" id="prev" title="Previous">⏮️</button>
+        <button class="btn" id="play" title="Play/Pause">▶️</button>
+        <button class="btn small" id="next" title="Next">⏭️</button>
+      </div>
+
+      <div class="hint">paneeeeeeeer khaooooo</div>
+    </div>
+  </div>
+
+  <script>
+    const playlist = [
+{ title: "DHH - PROUD ", file: "dhh/Proud(MP3_160K).mp3" }, 
+{ title: "DHH - GOAT DEKHO ", file: "dhh/RAFTAAR - GOAT DEKHO _ BAR_ISH EP _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - AAGE CHAL (OFFICIAL VIDEO) - RAFTAAR _ SAURABH LOKHANDE _ _LLMIND _ KALAMKAAR", file: "dhh/AAGE CHAL (OFFICIAL VIDEO) - RAFTAAR _ SAURABH LOKHANDE _ _LLMIND _ KALAMKAAR(MP3_160K).mp3" },
+{ title: "DHH - AWEIN HAI _ RAFTAAR ( YEH DISS GAANA HAI )", file: "dhh/AWEIN HAI _ RAFTAAR ( YEH DISS GAANA HAI )(MP3_160K).mp3" },
+{ title: "DHH - Beshaq", file: "dhh/Beshaq(MP3_160K).mp3" },
+{ title: "DHH - Bottal Wargi", file: "dhh/Bottal Wargi(MP3_160K).mp3" },
+{ title: "DHH - Damn _ Raftaar Ft. KR_NA _ Mr. Nair", file: "dhh/Damn _ Raftaar Ft. KR_NA _ Mr. Nair(MP3_160K).mp3" },
+{ title: "DHH - Dilli Waali Baatcheet - Raftaar (Mr. Nair)", file: "dhh/Dilli Waali Baatcheet - Raftaar (Mr. Nair)(MP3_160K).mp3" },
+{ title: "DHH - Down", file: "dhh/Down(MP3_160K).mp3" },
+{ title: "DHH - Drama - Raftaar _ Mr Nair", file: "dhh/Drama - Raftaar _ Mr Nair(MP3_160K).mp3" },
+{ title: "DHH - Feeling You", file: "dhh/Feeling You(MP3_160K).mp3" },
+{ title: "DHH - Haan", file: "dhh/Haan(MP3_160K).mp3" },
+{ title: "DHH - Main Wahi Hoon - RAFTAAR feat. KARMA _ The School Song", file: "dhh/Main Wahi Hoon - RAFTAAR feat. KARMA _ The School Song(MP3_160K).mp3" },
+{ title: "DHH - Me and My Pen - Raftaar Ft. Shah Rule _ Mr. Nair", file: "dhh/Me and My Pen - Raftaar Ft. Shah Rule _ Mr. Nair(MP3_160K).mp3" },
+{ title: "DHH - Move _ Raftaar _ Mr Nair _ Saurabh Lokhande", file: "dhh/Move _ Raftaar _ Mr Nair _ Saurabh Lokhande(MP3_160K).mp3" },
+{ title: "DHH - Popular", file: "dhh/Popular(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR - BLACK SHEEP _ BAR_ISH EP _ Official Music Video", file: "dhh/RAFTAAR - BLACK SHEEP _ BAR_ISH EP _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR - ICE (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser", file: "dhh/RAFTAAR - ICE (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR - NEVER BACK DOWN (OFFICIAL VISUALIZER)", file: "dhh/RAFTAAR - NEVER BACK DOWN (OFFICIAL VISUALIZER)(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x BADSHAH -  RAASHAH (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser", file: "dhh/RAFTAAR x BADSHAH -  RAASHAH (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - Raftaar x Brodha V - Naachne Ka Shaunq", file: "dhh/Raftaar x Brodha V - Naachne Ka Shaunq(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR X BADSHAH - BAAWE _ HARD DRIVE Vol.2 _ Official Video _ _badshahlive _SamayRainaOfficial", file: "dhh/RAFTAAR X BADSHAH - BAAWE _ HARD DRIVE Vol.2 _ Official Video _ _badshahlive _SamayRainaOfficial(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x DEEP KALSI - GANGNUM (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser", file: "dhh/RAFTAAR x DEEP KALSI - GANGNUM (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - Raftaar x Dhanda Nyoliwala – Chora Baba Ka (Music Video) _ Yeah Proof  _ VYRL Haryanvi", file: "dhh/Raftaar x Dhanda Nyoliwala – Chora Baba Ka (Music Video) _ Yeah Proof  _ VYRL Haryanvi(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x FARIS SHAFI - JASHAN-E-HIPHOP (Explicit Warning) Hard Drive Vol. 1 _ Official Visualiser", file: "dhh/RAFTAAR x FARIS SHAFI - JASHAN-E-HIPHOP (Explicit Warning) Hard Drive Vol. 1 _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x KARMA - 36 (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser", file: "dhh/RAFTAAR x KARMA - 36 (Explicit Warning) _ Hard Drive Vol. 1 _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x KR_NA - NO CHINA (Explicit Warning) Hard Drive Vol. 1 _ Official Visualizer", file: "dhh/RAFTAAR x KR_NA - NO CHINA (Explicit Warning) Hard Drive Vol. 1 _ Official Visualizer(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR X KR_NA _ WOH RAAT _ Official Video", file: "dhh/RAFTAAR X KR_NA _ WOH RAAT _ Official Video(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x PRABH DEEP - ABBU (Explicit Warning) _ PRAA _ Official Visualiser", file: "dhh/RAFTAAR x PRABH DEEP - ABBU (Explicit Warning) _ PRAA _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x PRABH DEEP - BADNAAM (Explicit Warning) _ PRAA _ Official Visualiser", file: "dhh/RAFTAAR x PRABH DEEP - BADNAAM (Explicit Warning) _ PRAA _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x PRABH DEEP - HELLO (Explicit Warning) _ PRAA _ Official Visualiser", file: "dhh/RAFTAAR x PRABH DEEP - HELLO (Explicit Warning) _ PRAA _ Official Visualiser(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x PRABH DEEP - TRAP PRAA (Explicit Warning) _ PRAA _ Official Video", file: "dhh/RAFTAAR x PRABH DEEP - TRAP PRAA (Explicit Warning) _ PRAA _ Official Video(MP3_160K).mp3" },
+{ title: "DHH - RAFTAAR x SIKANDER KAHLON - F16 (Explicit Warning) Hard Drive Vol. 1 _ Official Visualizer", file: "dhh/RAFTAAR x SIKANDER KAHLON - F16 (Explicit Warning) Hard Drive Vol. 1 _ Official Visualizer(MP3_160K).mp3" },
+{ title: "DHH - SHEIKH CHILLI _ RAFTAAR  ( YEH DISS GAANA NAHI HAI )", file: "dhh/SHEIKH CHILLI _ RAFTAAR  ( YEH DISS GAANA NAHI HAI )(MP3_160K).mp3" },
+{ title: "DHH - Sick", file: "dhh/Sick(MP3_160K).mp3" },
+{ title: "DHH - Superman", file: "dhh/Superman(MP3_160K).mp3" },
+{ title: "DHH - TRACK 1 _ RAFTAAR X SIKANDER KAHLON - MERA PARICHAY _ HARD DRIVE Vol. 2  _ LYRICS VIDEO _ 18", file: "dhh/TRACK 1 _ RAFTAAR X SIKANDER KAHLON - MERA PARICHAY _ HARD DRIVE Vol. 2  _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 2 _ RAFTAAR X YASHRAJ  - DEHSHAT HO _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 2 _ RAFTAAR X YASHRAJ  - DEHSHAT HO _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 3 _ RAFTAAR - RAP-TA _ PROD. BY PHENOM _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 3 _ RAFTAAR - RAP-TA _ PROD. BY PHENOM _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 4 _ RAFTAAR - REAL SHIT _ PROD. BY SEZ ON THE BEAT _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 4 _ RAFTAAR - REAL SHIT _ PROD. BY SEZ ON THE BEAT _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 5 _ RAFTAAR X KARMA - MUNDE HOOD DE _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 5 _ RAFTAAR X KARMA - MUNDE HOOD DE _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 7 _ RAFTAAR X DEEP KALSI _ ADVICE _ PROD. DRJ SOHAIL _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 7 _ RAFTAAR X DEEP KALSI _ ADVICE _ PROD. DRJ SOHAIL _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 8 _ RAFTAAR X EPR IYER - BANJO BOUNCE _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 8 _ RAFTAAR X EPR IYER - BANJO BOUNCE _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - TRACK 9 _ RAFTAAR X IKKA - ME AND MY BROSKI _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18", file: "dhh/TRACK 9 _ RAFTAAR X IKKA - ME AND MY BROSKI _ HARD DRIVE Vol. 2 _ LYRICS VIDEO _ 18(MP3_160K).mp3" },
+{ title: "DHH - Dream", file: "dhh/Dream(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Blowing Up _ Official Music Video", file: "dhh/KR_NA - Blowing Up _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Fall Off (Extended) _ Official Music Video", file: "dhh/KR_NA - Fall Off (Extended) _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - I Guess _ Official Music Video", file: "dhh/KR_NA - I Guess _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Joota Japani _ Official Music Video", file: "dhh/KR_NA - Joota Japani _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Khauf Hai _ Official Music Video _ (realme Music Studio Project)", file: "dhh/KR_NA - Khauf Hai _ Official Music Video _ (realme Music Studio Project)(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - KKBN _ PROD. LAMBO DRIVE _ OFFICIAL VISUALISER", file: "dhh/KR_NA - KKBN _ PROD. LAMBO DRIVE _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Knock Knock _ Prod. by Phenom _ Official Music Video", file: "dhh/KR_NA - Knock Knock _ Prod. by Phenom _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Lil Bunty _ Official Music Video (Prod. Flamboy)", file: "dhh/KR_NA - Lil Bunty _ Official Music Video (Prod. Flamboy)(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Machayenge 4 _ Official Music Video (Prod. Pendo46)", file: "dhh/KR_NA - Machayenge 4 _ Official Music Video (Prod. Pendo46)(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Na Hai Time _ Official Music Video", file: "dhh/KR_NA - Na Hai Time _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - NEVER ENOUGH _ PROD. PHENOM _ OFFICIAL VISUALISER", file: "dhh/KR_NA - NEVER ENOUGH _ PROD. PHENOM _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - NOTHING TO PROVE _ PROD. PHENOM _ OFFICIAL VISUALISER", file: "dhh/KR_NA - NOTHING TO PROVE _ PROD. PHENOM _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Prarthana _ Prod. Bharg _ Far From Over EP", file: "dhh/KR_NA - Prarthana _ Prod. Bharg _ Far From Over EP(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Sensitive Ft. Seedhe Maut _ Samay Raina _ Prod. Hurricane _ Official Music Video", file: "dhh/KR_NA - Sensitive Ft. Seedhe Maut _ Samay Raina _ Prod. Hurricane _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Shut Up _ Official Music Video", file: "dhh/KR_NA - Shut Up _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Vibrate Ft. Badshah _ Prod. Phenom _ Official Music Video", file: "dhh/KR_NA - Vibrate Ft. Badshah _ Prod. Phenom _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - Wanna Know _ Official Music Video", file: "dhh/KR_NA - Wanna Know _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA - YOURS TRULY _ PROD. BHARG _ OFFICIAL VISUALISER_private", file: "dhh/KR_NA - YOURS TRULY _ PROD. BHARG _ OFFICIAL VISUALISER(MP3_160K)_private.mp3" },
+{ title: "DHH - KR_NA Ft. AITCH - WHO YOU ARE _ PROD. PHENOM _ LEJJA _ OFFICIAL VISUALISER", file: "dhh/KR_NA Ft. AITCH - WHO YOU ARE _ PROD. PHENOM _ LEJJA _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA ft. AR PAISLEY - SOME OF US _ Far From Over EP", file: "dhh/KR_NA ft. AR PAISLEY - SOME OF US _ Far From Over EP(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. AWICH - HELLO _ PROD. KARAN KANCHAN _ OFFICIAL VISUALISER", file: "dhh/KR_NA Ft. AWICH - HELLO _ PROD. KARAN KANCHAN _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA ft. Badshah - Roll Up _ Official Music Video", file: "dhh/KR_NA ft. Badshah - Roll Up _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA ft. Faris Shafi _ Karma - Role Model _ Official Visualiser _ _rap Song", file: "dhh/KR_NA ft. Faris Shafi _ Karma - Role Model _ Official Visualiser _ _rap Song(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. French The Kid - 10 PE 10 _ Official Music Video _ (Indian Drill) 🇮🇳🇬🇧", file: "dhh/KR_NA Ft. French The Kid - 10 PE 10 _ Official Music Video _ (Indian Drill) 🇮🇳🇬🇧(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. Karma _ IKKA - Villain _ Official Video", file: "dhh/KR_NA Ft. Karma _ IKKA - Villain _ Official Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA ft. Lisa Mishra - What_s Up _ Official Music Video", file: "dhh/KR_NA ft. Lisa Mishra - What_s Up _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. RAFTAAR  - Saza-E-Maut _ Official Music Video _ (Indian Drill)", file: "dhh/KR_NA Ft. RAFTAAR  - Saza-E-Maut _ Official Music Video _ (Indian Drill)(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. RAFTAAR - BUSS DOWN _ PROD. PHENOM_ SANA_ M61 _ OFFICIAL VISUALISER", file: "dhh/KR_NA Ft. RAFTAAR - BUSS DOWN _ PROD. PHENOM_ SANA_ M61 _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. Rashmeet Kaur - Living Legend _ Official Music Video", file: "dhh/KR_NA Ft. Rashmeet Kaur - Living Legend _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA ft. Seedhe Maut - Hola Amigo _ Official Music Video", file: "dhh/KR_NA ft. Seedhe Maut - Hola Amigo _ Official Music Video(MP3_160K).mp3" },
+{ title: "DHH - KR_NA Ft. YASHRAJ - TALK MY SHIT _ GUARANTEE _ PROD. NEVER SOBER _ OFFICIAL VISUALISER", file: "dhh/KR_NA Ft. YASHRAJ - TALK MY SHIT _ GUARANTEE _ PROD. NEVER SOBER _ OFFICIAL VISUALISER(MP3_160K).mp3" },
+{ title: "DHH - Stay Away", file: "dhh/Stay Away(MP3_160K).mp3" },
+{ title: "DHH - Still Here (Intro)", file: "dhh/Still Here (Intro)(MP3_160K).mp3" },
+{ title: "DHH - still standing", file: "dhh/still standing(MP3_160K).mp3" },
+{ title: "DHH - VOTP SKIT 1", file: "dhh/VOTP SKIT 1(MP3_160K).mp3" },
+{ title: "DHH - VOTP SKIT 2", file: "dhh/VOTP SKIT 2(MP3_160K).mp3" },
+{ title: "DHH - VOTP SKIT 3", file: "dhh/VOTP SKIT 3(MP3_160K).mp3" },
+{ title: "DHH - VOTP SKIT 4", file: "dhh/VOTP SKIT 4(MP3_160K).mp3" },
+{ title: "DHH - What_s My Name", file: "dhh/What_s My Name(MP3_160K).mp3" },
+
+    ];
+
+    const audio = document.getElementById('player');
+    const playBtn = document.getElementById('play');
+    const seek = document.getElementById('seek');
+    const cur = document.getElementById('cur');
+    const dur = document.getElementById('dur');
+    const podTitle = document.getElementById('pod-title');
+
+    let current = 0;
+
+    function loadPodcast(index){
+      audio.src = playlist[index].file;
+      podTitle.textContent = "🎧 " + playlist[index].title;
+      audio.currentTime = 0;
+      seek.value = 0;
+      cur.textContent = "0:00";
+      dur.textContent = "0:00";
+      playBtn.textContent = "▶️";
+    }
+
+    // Initial load
+    loadPodcast(current);
+
+    playBtn.addEventListener('click', async () => {
+      try{
+        if (audio.paused) { await audio.play(); playBtn.textContent = '⏸️'; }
+        else { audio.pause(); playBtn.textContent = '▶️'; }
+      }catch(e){ console.log(e); }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      dur.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        seek.value = (audio.currentTime / audio.duration) * 100;
+        cur.textContent = fmt(audio.currentTime);
+      }
+    });
+
+    seek.addEventListener('input', () => {
+      if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    });
+
+    document.getElementById('prev').addEventListener('click', ()=>{
+      current = (current - 1 + playlist.length) % playlist.length;
+      loadPodcast(current);
+      audio.play();
+      playBtn.textContent = '⏸️';
+    });
+
+    document.getElementById('next').addEventListener('click', ()=>{
+      current = (current + 1) % playlist.length;
+      loadPodcast(current);
+      audio.play();
+      playBtn.textContent = '⏸️';
+    });
+
+    function fmt(s){
+      s = Math.max(0, Math.floor(s));
+      const m = Math.floor(s/60); const sec = (s%60).toString().padStart(2,'0');
+      return `${m}:${sec}`;
+    }
+  </script>
+
+</body>
+</html>

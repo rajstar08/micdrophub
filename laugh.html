@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Learn – Podcast Player</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body,html{height:100%;font-family:Poppins,system-ui,sans-serif;color:#fff;overflow:hidden}
+
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background:url("images/podcast3.jpg") center/cover no-repeat;
+      filter:blur(10px) brightness(0.7);
+      z-index:-1;
+      transform:scale(1.03);
+    }
+
+    .corner{
+      position:fixed; top:14px; right:14px; display:flex; gap:8px;
+      background:rgba(0,0,0,.35); backdrop-filter:blur(10px);
+      padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+    }
+    .corner a{color:#fff;text-decoration:none;font-weight:700;font-size:12px;
+      padding:6px 10px;border-radius:10px;background:linear-gradient(135deg,#ff00cc,#3333ff)}
+    .corner a:hover{transform:translateY(-1px)}
+
+    .wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{
+      width:min(520px,92vw);
+      background:rgba(0,0,0,.55);
+      backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:22px;
+      box-shadow:0 20px 60px rgba(0,0,0,.45);
+      padding:26px 22px;
+      text-align:center;
+    }
+    h1{font-size:28px;letter-spacing:.5px;margin-bottom:14px;text-shadow:0 0 16px rgba(111,66,193,.6)}
+    .cover{
+      width:260px;height:260px;border-radius:18px;object-fit:cover;
+      box-shadow:0 12px 28px rgba(0,0,0,.45), 0 0 22px rgba(111,66,193,.55);
+      margin:10px auto 18px; display:block;
+    }
+    .time{font-variant-numeric:tabular-nums;font-size:12px;opacity:.8;margin-top:6px}
+
+    .controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:16px}
+    .btn{
+      width:58px;height:58px;border:none;border-radius:50%;
+      background:linear-gradient(135deg,#6e8efb,#a777e3);
+      box-shadow:0 0 18px rgba(110,142,251,.6), inset 0 0 0 1px rgba(255,255,255,.15);
+      color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .btn:active{transform:scale(.96)}
+    .btn:hover{box-shadow:0 0 26px rgba(110,142,251,.9)}
+    .btn.small{width:48px;height:48px;background:linear-gradient(135deg,#ff6ec7,#6e8efb)}
+
+    .bar{appearance:none;width:100%;margin-top:10px}
+    .bar::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:rgba(255,255,255,.25)}
+    .bar::-webkit-slider-thumb{appearance:none;margin-top:-6px;width:18px;height:18px;border-radius:50%;
+      background:#fff; box-shadow:0 0 10px rgba(255,255,255,.7)}
+
+    .hint{font-size:12px;opacity:.7;margin-top:10px}
+  </style>
+</head>
+<body>
+
+  <nav class="corner">
+    <a href="index.html">Home🏠</a>
+    <a href="podcast.html">Podcasts</a>
+  </nav>
+
+  <div class="wrap">
+    <div class="card">
+      <h1 id="pod-title">🎧 Learn Podcast</h1>
+      <img class="cover" src="images/podcast3.jpg" alt="Podcast Cover"/>
+
+      <!-- Audio element -->
+      <audio id="player"></audio>
+
+      <!-- Progress -->
+      <input id="seek" class="bar" type="range" min="0" max="100" value="0">
+      <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn small" id="prev" title="Previous">⏮️</button>
+        <button class="btn" id="play" title="Play/Pause">▶️</button>
+        <button class="btn small" id="next" title="Next">⏭️</button>
+      </div>
+
+      <div class="hint">paneeeeeeeer khaooooo</div>
+    </div>
+  </div>
+
+  <script>
+    const playlist = [
+      { title: "Podcast 1 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 2 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 3 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 4 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 5 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 6 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 7 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 8 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 9 - ", file: "podcastlaugh/.mp3" },
+      { title: "Podcast 10 - ", file: "podcastlaugh/.mp3" },
+    ];
+
+    const audio = document.getElementById('player');
+    const playBtn = document.getElementById('play');
+    const seek = document.getElementById('seek');
+    const cur = document.getElementById('cur');
+    const dur = document.getElementById('dur');
+    const podTitle = document.getElementById('pod-title');
+
+    let current = 0;
+
+    function loadPodcast(index){
+      audio.src = playlist[index].file;
+      podTitle.textContent = "🎧 " + playlist[index].title;
+      audio.currentTime = 0;
+      seek.value = 0;
+      cur.textContent = "0:00";
+      dur.textContent = "0:00";
+      playBtn.textContent = "▶️";
+    }
+
+    // Initial load
+    loadPodcast(current);
+
+    playBtn.addEventListener('click', async () => {
+      try{
+        if (audio.paused) { await audio.play(); playBtn.textContent = '⏸️'; }
+        else { audio.pause(); playBtn.textContent = '▶️'; }
+      }catch(e){ console.log(e); }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      dur.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        seek.value = (audio.currentTime / audio.duration) * 100;
+        cur.textContent = fmt(audio.currentTime);
+      }
+    });
+
+    seek.addEventListener('input', () => {
+      if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    });
+
+    document.getElementById('prev').addEventListener('click', ()=>{
+      current = (current - 1 + playlist.length) % playlist.length;
+      loadPodcast(current);
+      audio.play();
+      playBtn.textContent = '⏸️';
+    });
+
+    document.getElementById('next').addEventListener('click', ()=>{
+      current = (current + 1) % playlist.length;
+      loadPodcast(current);
+      audio.play();
+      playBtn.textContent = '⏸️';
+    });
+
+    function fmt(s){
+      s = Math.max(0, Math.floor(s));
+      const m = Math.floor(s/60); const sec = (s%60).toString().padStart(2,'0');
+      return `${m}:${sec}`;
+    }
+  </script>
+
+</body>
+</html>
